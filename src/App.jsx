@@ -4,6 +4,7 @@ function App() {
   const [inputText, setInputText] = useState("")
   const [tasks, setTasks] = useState([
     {
+      id: 1,
       name: "to walk",
       editedName: '',
       isCrossed: false,
@@ -12,6 +13,7 @@ function App() {
     },
 
     {
+      id: 2,
       name: "to sleep",
       editedName: '',
       isCrossed: false,
@@ -20,6 +22,7 @@ function App() {
     },
 
     {
+      id: 3,
       name: "to eat",
       editedName: '',
       isCrossed: false,
@@ -32,7 +35,7 @@ function App() {
   const [activeTab, setActiveTab] = useState(0)
   const [renameTab, setRenameTab] = useState(null)
   const inputRef = useRef(null)
-  
+
   function addTab() {
     setTabs(prevTabs => {
       let newTab = {
@@ -52,7 +55,8 @@ function App() {
       editedName: '',
       isCrossed: false,
       isBeingEdited: false,
-      tabId: activeTab
+      tabId: activeTab,
+      id: Date.now()
     }
     setInputText("")
     setTasks(prevTasks => {
@@ -62,39 +66,42 @@ function App() {
     })
   }
 
-  function removeTask(index) {
+  function removeTask(id) {
     setTasks(prevTasks => {
-      let nextTasks = [...prevTasks]
-      nextTasks.splice(index, 1)
-      return nextTasks
+      return prevTasks.filter(task => task.id !== id)
     })
   }
 
-  function removeTab(RemoveId, event) {
+  function removeTab(RemoveId, index, event) {
     event.stopPropagation() //останавливает распространение, чтобы нажатие действовало только на  <span>&times</span>
-    setTabs(prevTabs => prevTabs.filter(tab => tab.id !== RemoveId))
-    setActiveTab(RemoveId - 1)
+    const nextTabs = tabs.filter(tab => tab.id !== RemoveId)
+    setTabs(nextTabs)
+
+    if (RemoveId === activeTab) {
+      const nextActiveTab = nextTabs[index - 1] || nextTabs.at(0)
+      setActiveTab(nextActiveTab?.id)
+    }
   }
 
-  function clickForCross(index) {
+  function clickForCross(id) {
     setTasks(prevTasks =>
       prevTasks.map((task, i) =>
-        i === index ? { ...task, isCrossed: !task.isCrossed } : task //если индекс текущей задачи совпдает с индксом нажатой задачи то меням isCrossed на противоположный
+        task.id === id ? { ...task, isCrossed: !task.isCrossed } : task //если индекс текущей задачи совпдает с индксом нажатой задачи то меням isCrossed на противоположный
       )
     )
   }
 
-  function changeTaskName(text, index) {
+  function changeTaskName(text, id) {
     setTasks(prevTasks =>
-      prevTasks.map((task, i) => i === index ? { ...task, name: text } : task
+      prevTasks.map((task) => task.id === id ? { ...task, name: text } : task
       )
     )
   }
 
-  function editTask(index) {
+  function editTask(id) {
     setTasks(prevTasks =>
-      prevTasks.map((task, i) =>
-        i === index ? { ...task, isBeingEdited: !task.isBeingEdited } : task
+      prevTasks.map((task) =>
+        task.id === id ? { ...task, isBeingEdited: !task.isBeingEdited } : task
       )
     )
   }
@@ -110,7 +117,7 @@ function App() {
 
   useEffect(() => {
     const handleClick = (event) => {
-      if (!inputRef.current?.contains(event.target)){
+      if (!inputRef.current?.contains(event.target)) {
         setRenameTab(null)
       }
     }
@@ -126,8 +133,8 @@ function App() {
             <button className="tab-b" type='button' onClick={addTab}>+Tab</button>
             {
               tabs.map((tab, index) => (
-                <button key={index} className="tabAll" id={tab.id == activeTab ? 'active' : ''} onClick={() => setActiveTab(tab.id)} onDoubleClick={() => setRenameTab(tab.id)} type='button'>{renameTab == tab.id ? <input ref = {inputRef} type="text" id='renameInput' value={tab.text} onChange={(event) => changeTabName(event.target.value)} /> : tab.text}
-                  {tabs.length > 1 && <span className='cross' onClick={(event) => removeTab(tab.id, event)}>
+                <button key={tab.id} className="tabAll" id={tab.id == activeTab ? 'active' : ''} onClick={() => setActiveTab(tab.id)} onDoubleClick={() => setRenameTab(tab.id)} type='button'>{renameTab == tab.id ? <input ref={inputRef} type="text" id='renameInput' value={tab.text} onChange={(event) => changeTabName(event.target.value)} /> : tab.text}
+                  {tabs.length > 1 && <span className='cross' onClick={(event) => removeTab(tab.id, index, event)}>
                     &times;
                   </span>}
                 </button>
@@ -138,19 +145,19 @@ function App() {
             {
               tasks.filter(t => t.tabId === activeTab).map((t, index) => {
                 return (
-                  <li key={index}>
+                  <li key={t.id}>
                     {
                       t.isBeingEdited ?
-                        <input type="text" id='editInput' value={t.name} onChange={(event) => changeTaskName(event.target.value, index)} />
+                        <input type="text" id='editInput' value={t.name} onChange={(event) => changeTaskName(event.target.value, t.id)} />
                         :
-                        <p onClick={() => clickForCross(index)}
+                        <p onClick={() => clickForCross(t.id)}
                           style={{ textDecoration: t.isCrossed ? 'line-through' : 'none', cursor: 'default' }} //если есть то isTaskCrossed = true и срабатывает условие
                         >{index + 1}. {t.name}</p>
                     }
                     <div className='buttonsUl'>
-                      <button type='button' onClick={() => editTask(index)}>
+                      <button type='button' onClick={() => editTask(t.id)}>
                         {t.isBeingEdited ? '✅' : '🖊️'}</button>
-                      <button type='button' onClick={() => removeTask(index)}>🗑️</button>
+                      <button type='button' onClick={() => removeTask(t.id)}>🗑️</button>
                     </div>
                   </li>
                 )
