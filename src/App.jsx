@@ -2,35 +2,12 @@ import { useState, useRef, useEffect } from 'react'
 import './App.css';
 function App() {
   const [inputText, setInputText] = useState("")
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      name: "to walk",
-      editedName: '',
-      isCrossed: false,
-      isBeingEdited: false,
-      tabId: 0
-    },
-
-    {
-      id: 2,
-      name: "to sleep",
-      editedName: '',
-      isCrossed: false,
-      isBeingEdited: false,
-      tabId: 0
-    },
-
-    {
-      id: 3,
-      name: "to eat",
-      editedName: '',
-      isCrossed: false,
-      isBeingEdited: false,
-      tabId: 0
-    }
-  ])
-  const [tabs, setTabs] = useState([{ text: "New Tab", id: 0 }])
+  const [tasks, setTasks] = useState(() => {
+    return JSON.parse(localStorage.getItem("tasks")) || []
+  })
+  const [tabs, setTabs] = useState(() => {
+    return JSON.parse(localStorage.getItem("tabs")) || [{ text: "New Tab", id: 0 }]
+  })
   const [tabId, setTabId] = useState(1)
   const [activeTab, setActiveTab] = useState(0)
   const [renameTab, setRenameTab] = useState(null)
@@ -123,6 +100,11 @@ function App() {
     }
     document.addEventListener('click', handleClick)
   }, [])
+
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+    localStorage.setItem("tabs", JSON.stringify(tabs))
+  }, [tasks, tabs])
 
   return (
     <>
