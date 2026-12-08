@@ -77,16 +77,23 @@ li {
   justify-content: space-between;
   background: white;
   border: 1px solid rgba(0, 0, 0, 0.2);
+  gap: 8px;
 }
 
 li p {
   font-size: 20px;
 }
 
+.buttonsUl {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  gap: 7px;
+}
+
 .buttonsUl button {
-  background-color: white;
+  background-color: transparent;
   border: none;
-  padding: 8px;
 }
 
 .buttonsUl button:hover {
@@ -94,13 +101,13 @@ li p {
   border-radius: 2px;
 }
 
-.firstButtons {
+.firstButton {
   display: flex;
   overflow-x: scroll;
   max-width: 460px;
 }
 
-.firstButtons button {
+.firstButton button {
   background-color: white;
   border: none;
   white-space: nowrap;
@@ -108,7 +115,7 @@ li p {
   padding: 7px;
 }
 
-.firstButtons button:hover {
+.firstButton button:hover {
   background-color: rgba(128, 128, 128, 0.317);
   border-radius: 2px;
 }
@@ -138,8 +145,26 @@ input:focus {
 
 }
 
+.tabAll {
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+  flex-wrap: nowrap;
+  cursor: default;
+  border-radius: 5px;
+  padding: 2px;
+}
+
+.tabAll input {
+  height: 25px;
+}
+
+#renameInput {
+  field-sizing: content;
+}
+
 #editInput {
-  max-width: 80%;
+  max-width: 100%;
 }
 
 #editInput:focus {
@@ -159,7 +184,7 @@ input:focus {
 }
 
 .cross {
-  margin-left: 5px;
+  padding-left: 2px;
   opacity: 0;
   transition: opacity 0.15s ease;
   font-size: 16px;

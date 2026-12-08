@@ -111,15 +111,15 @@ function App() {
       <form action="" onSubmit={(event) => addTask(event)}>
         <div className='cont'>
           <h1>ToDo App {tasks.length}</h1>
-          <div className="firstButtons">
+          <div className="firstButton">
             <button className="tab-b" type='button' onClick={addTab}>+Tab</button>
             {
               tabs.map((tab, index) => (
-                <button key={tab.id} className="tabAll" id={tab.id == activeTab ? 'active' : ''} onClick={() => setActiveTab(tab.id)} onDoubleClick={() => setRenameTab(tab.id)} type='button'>{renameTab == tab.id ? <input ref={inputRef} type="text" id='renameInput' value={tab.text} onChange={(event) => changeTabName(event.target.value)} /> : tab.text}
+                <div key={tab.id} className="tabAll" id={tab.id == activeTab ? 'active' : ''} onClick={() => setActiveTab(tab.id)} onDoubleClick={() => setRenameTab(tab.id)} type='button'>{renameTab == tab.id ? <input ref={inputRef} type="text" id='renameInput' value={tab.text} onChange={(event) => changeTabName(event.target.value)} /> : tab.text}
                   {tabs.length > 1 && <span className='cross' onClick={(event) => removeTab(tab.id, index, event)}>
                     &times;
                   </span>}
-                </button>
+                </div>
               ))
             }
           </div>
