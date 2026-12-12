@@ -8,8 +8,12 @@ function App() {
   const [tabs, setTabs] = useState(() => {
     return JSON.parse(localStorage.getItem("tabs")) || [{ text: "New Tab", id: 0 }]
   })
-  const [tabId, setTabId] = useState(1)
-  const [activeTab, setActiveTab] = useState(0)
+  const [tabId, setTabId] = useState(() => {
+    return Number(localStorage.getItem("tabId")) || 1
+  })
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem("activeTab") || 0
+  })
   const [renameTab, setRenameTab] = useState(null)
   const inputRef = useRef(null)
 
@@ -53,6 +57,8 @@ function App() {
     event.stopPropagation() //останавливает распространение, чтобы нажатие действовало только на  <span>&times</span>
     const nextTabs = tabs.filter(tab => tab.id !== RemoveId)
     setTabs(nextTabs)
+    const nextTasks = tasks.filter(task => task.tabId !== RemoveId)
+    setTasks(nextTasks)
 
     if (RemoveId === activeTab) {
       const nextActiveTab = nextTabs[index - 1] || nextTabs.at(0)
@@ -104,7 +110,9 @@ function App() {
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks))
     localStorage.setItem("tabs", JSON.stringify(tabs))
-  }, [tasks, tabs])
+    localStorage.setItem("activeTab", activeTab)
+    localStorage.setItem("tabId", tabId)
+  }, [tasks, tabs, activeTab, tabId])
 
   return (
     <>
